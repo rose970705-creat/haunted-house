@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>凌晨三點的老宅</title>
+<meta name="claude:search" content="單人靈異推理小遊戲。玩家在鬼屋中聽四位住客的證詞，並用手機鏡頭完成遮住鏡頭、揮手、出示紅色物品等小動作來取得證物，找出誰其實是鬼。結束後有可分享給朋友的 QRCode。氛圍陰暗，像文字恐怖解謎。">
+<style>
+:root{--bg:#e9ebe6;--card:#f6f7f3;--ink:#22252a;--mute:#6b7078;--acc:#7a3fa0;--line:#cfd3cb;--ok:#2f7a4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1114;--card:#181b20;--ink:#e6e8ea;--mute:#8d949d;--acc:#b78be0;--line:#2a2f36;--ok:#6cc08b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1114;--card:#181b20;--ink:#e6e8ea;--mute:#8d949d;--acc:#b78be0;--line:#2a2f36;--ok:#6cc08b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;line-height:1.7}
+main{max-width:640px;margin:0 auto;padding:20px 16px 100px}
+h1{font-size:1.5rem;margin:.2em 0}
+h2{font-size:1rem;margin:1.4em 0 .5em;color:var(--mute);letter-spacing:.1em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.tile{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tile.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.tile .e{font-size:1.8rem}
+.tile small{color:var(--mute);display:block}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700}
+:root[data-theme="dark"] .btn,:root:not([data-theme="light"]) .btn{color:#14101a}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.seen{color:var(--ok);font-size:.8rem}
+#panel{margin-top:12px}
+#panel.mini{padding:6px 12px;min-height:0;font-size:.85rem}
+.q{color:var(--mute);font-size:.9rem}
+#qr{display:inline-block;background:#fff;padding:10px;border-radius:10px}
+.center{text-align:center}
+.hide{display:none}
+.cw{position:relative;max-width:360px;margin:8px auto;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#000}
+.cw video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.75}
+.cw canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s}
+#gc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+#vg{position:fixed;inset:0;pointer-events:none;z-index:10;opacity:0;transition:opacity 1s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 15%,rgba(0,0,0,.97) 85%)}
+.mt{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:20;padding:6px 10px}
+#bub{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-width:min(260px,70vw);z-index:15;background:#1b1d22;color:#eef0f2;border:1px solid #3a3f48;border-radius:14px 14px 4px 14px;padding:10px 14px;font-size:.9rem;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#bub::before{content:"👻 "}
+#bub.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+#top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;right:60px;max-width:520px;z-index:16;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:14px 14px 14px 4px;padding:10px 14px;font-size:.92rem;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+#top.pop{animation:popd .3s ease}
+@keyframes popd{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+.tb{display:block;height:3px;background:var(--acc);margin-top:8px;border-radius:2px;animation:shrink 5s linear forwards}
+@keyframes shrink{from{width:100%}to{width:0}}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;text-align:center;min-width:58px}
+.chip.ev{border-color:var(--acc)}
+.chip .e{font-size:1.5rem;display:block;line-height:1.3}
+.chip small{color:var(--mute);font-size:.7rem;display:block}
+.chip i{position:absolute;top:-7px;right:-5px;font-style:normal;font-size:.8rem}
+#nb{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:15;width:52px;height:52px;border-radius:50%;border:1px solid var(--acc);background:var(--card);font-size:1.6rem;line-height:1;padding:0;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#nb b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:var(--bg);font-size:.72rem;line-height:20px;text-align:center;font-weight:700}
+#nb b:empty{display:none}
+#np{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:17;width:min(320px,calc(100vw - 24px));max-height:50vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#jump{position:fixed;inset:0;z-index:40;background:#000;opacity:0;transition:opacity .6s}
+#jump.on{opacity:1}
+#jc{position:absolute;inset:0;width:100%;height:100%}
+#jt{position:absolute;left:0;right:0;top:42%;text-align:center;color:#c9ccd1;font-size:1.3rem;letter-spacing:.15em;line-height:1.8;padding:0 28px;opacity:0;transition:opacity 1.1s}
+#jt.on{opacity:1}
+</style>
+</head>
+<body>
+<main>
+  <div id="intro" class="card">
+    <h1>👻 凌晨三點的老宅</h1>
+    <p>暴雨夜，你是一位偵探，受委託調查一棟傳出哭聲的老宅。屋裡此刻包含你有五個人，但管理處的紀錄卻顯示：這棟宅子裡，只該有四個活人。</p>
+    <p>每次進來，鬼的身分都會不一樣。調查越久、失誤越多，鬼就會以粒子的方式慢慢逼近你，畫面也會逐漸變暗，被抓到就結束。選錯人會讓祂一口氣靠近很多。建議戴上耳機。遊戲含驚嚇畫面與突然的大聲音效。</p>
+    <p class="q">在老宅裡點擊或拖曳畫面，操控偵探走動。走近嫌疑人，聽聽看他們說了些什麼。走近靈異證物時，需要使用鏡頭感應：鬼火、白霧和火星會對你的動作產生反應。找出誰才是真正的鬼。</p>
+    <button class="btn" onclick="camScreen()">踏進老宅</button>
+  </div>
+
+  <div id="cam" class="hide card">
+    <h1>📷 鏡頭檢查</h1>
+    <p>取得靈異證物時，需要用鏡頭感應你的動作（遮住鏡頭、揮手、出示紅色物品）。要開啟鏡頭嗎？</p>
+    <p class="q">影像只在你的裝置上即時分析，不會上傳或儲存。不開啟的話，證物會直接解鎖，但鬼逼近的壓力不變。</p>
+    <div class="cw hide" id="cc"><video id="tv" playsinline muted autoplay></video></div>
+    <p id="ct" class="q"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn hide" id="cGo" onclick="beginGame(true)">開始遊戲</button>
+      <button class="btn" id="cOn" onclick="camTest()">開啟鏡頭並測試</button>
+      <button class="btn ghost" onclick="beginGame(false)">不使用鏡頭，直接開始</button>
+    </div>
+  </div>
+
+  <div id="game" class="hide">
+    <h1>👻 凌晨三點的老宅</h1>
+    <div class="card" style="padding:10px 14px"><div class="q">👻 鬼的接近程度</div><div class="bar" style="margin:6px 0 0"><i id="fbar"></i></div></div>
+    
+    <div class="card" style="padding:8px;margin-top:12px">
+      <canvas id="wd" width="360" height="420" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:10px;touch-action:none;background:#1c1815"></canvas>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="act" disabled>走近目標後點我互動</button><span class="q">點一下或拖曳畫面移動（電腦可用方向鍵，E 互動）</span></div>
+    </div>
+    <div class="grid hide" id="sus"></div>
+    
+    <div class="grid hide" id="evi"></div>
+    <div id="panel" class="card q">點選上方任一項目開始調查。</div>
+    <div style="margin-top:18px">
+      <button class="btn" onclick="accuse()">指出那個「不是人」的</button>
+      <span class="q" id="hint"></span>
+    </div>
+  </div>
+
+  <div id="pick" class="hide">
+    <h1>誰不是活人？</h1>
+    <div class="grid" id="pickGrid"></div>
+    <p><button class="btn ghost" onclick="back()">再調查一下</button></p>
+  </div>
+
+  <div id="end" class="hide card center">
+    <h1 id="endT"></h1>
+    <p id="endP" style="text-align:left"></p>
+    <h2>把這棟老宅分享給朋友</h2>
+    <div id="qr"></div>
+    <p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px"><input id="lk" type="text" oninput="makeQR()" aria-label="遊戲連結" style="width:min(100%,300px);padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:.8rem"><button class="btn ghost" onclick="copyLink()">複製連結</button></p>
+    <p class="q" id="cm" style="margin:0 0 8px"></p>
+    <p class="q">朋友掃描 QRCode 或打開連結，也能踏進同一棟老宅。</p>
+    <button class="btn" onclick="start()">再進去一次</button> <button class="btn ghost" onclick="camScreen()">重新檢查鏡頭</button>
+  </div>
+</main>
+
+<canvas id="gc"></canvas><div id="vg"></div><div id="bub" class="hide"></div><div id="top" class="hide" onclick="hideTop()"></div><div id="jump" class="hide"><canvas id="jc"></canvas><div id="jt"></div></div><button id="nb" class="hide" onclick="toggleNotes()" aria-label="筆記">🗒️<b id="nc"></b></button><div id="np" class="hide"></div><button id="mt" class="btn ghost mt" onclick="toggleMute()">🔊</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var SHARE_URL="";
+var C=[
+ {id:"zhou",e:"🕯️",n:"周伯",g:"男",s:"宅",a:"長",d:"1983 年雨夜，老管家周伯在宅中失足墜樓身亡。",
+  t:"我是這棟宅子的老管家，在這裡做了四十年。今晚一直在客廳招呼大家。茶剛煮好，你要來一杯嗎？……奇怪，這茶怎麼一點熱氣都沒有，大概是天氣太冷了。",
+  tg:"我是這棟宅子的老管家，在這裡做了四十年。今晚一直在客廳招呼大家。茶？……我好像，很久沒有煮過茶了。"},
+ {id:"kai",e:"🔦",n:"阿凱",g:"男",s:"客",a:"輕",d:"2009 年，一名年輕男子在宅中直播探險時失蹤，從此下落不明。",
+  t:"我今年二十五歲，是來拍靈異直播的，一進門就開著鏡頭。不過今晚訊號特別差，畫面一直卡，我也很煩。",
+  tg:"我今年二十五歲，是來拍靈異直播的，一進門就開著鏡頭。奇怪，我翻了整晚的畫面，怎麼都找不到自己出現的那一段。"},
+ {id:"lin",e:"🥀",n:"小琳",g:"女",s:"宅",a:"輕",d:"1962 年，一名年輕女傭在二樓房間離奇病逝。",
+  t:"我才十九歲，是這裡的女傭，今晚負責打掃二樓。我總覺得窗邊有人在看我，大概是我太累，看花眼了。",
+  tg:"我才十九歲，是這裡的女傭，今晚負責打掃二樓。可是不管我怎麼擦，地板上的水漬都擦不乾淨……那灘水，好像是我的。"},
+ {id:"wu",e:"🧶",n:"吳奶奶",g:"女",s:"客",a:"長",d:"1974 年，一位借宿的老太太在客房安詳過世，卻沒人知道她是誰。",
+  t:"我是路過借宿的，年紀大了，半夜睡不著就下來走走。我老花眼，看不清走廊盡頭，好像有人站在那裡。",
+  tg:"我是路過借宿的，年紀大了，半夜睡不著就下來走走。可是我記得上一次來這裡，好像是很多很多年前了。"}
+];
+var S=[],E=[],ghost=null,AC=null,muted=false,fear=0,stage=0,ftick=null,over=false,wrong={},camOn=false,tstream=null,ttimer=null;
+var gBag=null,gLast=null;
+function loadG(){if(gBag)return;gBag=[];
+ try{gBag=JSON.parse(localStorage.getItem("ghostBag")||"[]");gLast=localStorage.getItem("ghostLast")}catch(e){gBag=[]}
+ var ids=C.map(function(c){return c.id});gBag=gBag.filter(function(id){return ids.indexOf(id)>=0})}
+function pickGhost(){
+ loadG();
+ if(!gBag.length){
+  gBag=C.map(function(c){return c.id});
+  for(var i=gBag.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=gBag[i];gBag[i]=gBag[j];gBag[j]=t}
+  if(gBag[0]===gLast&&gBag.length>1)gBag.push(gBag.shift());
+ }
+ var id=gBag.shift();gLast=id;
+ try{localStorage.setItem("ghostBag",JSON.stringify(gBag));localStorage.setItem("ghostLast",id)}catch(e){}
+ return C.filter(function(c){return c.id===id})[0]}
+function build(){
+ ghost=pickGhost();var G=ghost;
+ S=C.map(function(c){return{id:c.id,e:c.e,n:c.n,r:"",t:c.id===G.id?c.tg:c.t}});
+ var m=G.g==="男"?"唯獨少了一個人，從鏡前那圈空缺看得出，那是個肩膀寬闊的男人。":"唯獨少了一個人，鏡前的空缺邊緣，彷彿有長髮與裙擺輕輕晃動，那是個女人。";
+ var l=G.s==="宅"?"02:59，那個人毫不猶豫地走向牆上一道隱藏的暗門，熟練得像在自己家裡，接著從牆壁裡穿了過去。":"02:59，那個人在走廊裡來回徘徊，像是在找出口，怎麼也繞不出去，最後才從牆壁裡穿了過去。";
+ var f=G.a==="長"?"宅中曾有一位年長者在此過世，沒有親人前來認領。":"宅中曾有一位年輕人在此過世，死因至今不明。";
+ E=[
+  {id:"mirror",e:"🪞",n:"客廳大鏡",r:"熄燈後的鏡面",t:"燈熄滅後，鏡中浮現客廳的倒影，只有三個人影。"+m},
+  {id:"live",e:"📹",n:"直播回放",r:"02:58 的畫面",t:"02:58，走廊盡頭站著一個模糊的黑影，沒有腳步聲。"+l},
+  {id:"file",e:"📜",n:"老宅檔案",r:"紅蠟封住的信封",t:"紅蠟封住的信封裡是一份舊檔案："+f}
+ ]}
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==="suspended")AC.resume();return AC}
+function tone(f0,f1,dur,pk,type,lp,vib,delay){var c=ac();if(!c||muted)return;var t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();
+ o.type=type||"sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+dur*.2);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ if(lp){var f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=lp;o.connect(f);f.connect(g)}else o.connect(g);
+ g.connect(c.destination);
+ if(vib){var l=c.createOscillator(),lg=c.createGain();l.frequency.value=vib;lg.gain.value=f0*.04;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur)}
+ o.start(t);o.stop(t+dur+.05)}
+function hiss(dur,freq,pk,delay,type){var c=ac();if(!c||muted)return;var t=c.currentTime+(delay||0),len=Math.floor(c.sampleRate*dur),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);
+ for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+ var sr=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();sr.buffer=b;f.type=type||"lowpass";f.frequency.value=freq;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+dur*.15);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ sr.connect(f);f.connect(g);g.connect(c.destination);sr.start(t)}
+var SFX={
+ cry:function(){tone(620,380,2.2,.07,"sine",null,5.5);tone(930,560,2.2,.03,"sine",null,6)},
+ steps:function(){for(var i=0;i<5;i++)hiss(.14,220,.5,i*(.55-.06*i))},
+ creak:function(){tone(80,170,1,.12,"sawtooth",420,7)},
+ wind:function(){hiss(2.6,600,.12,0,"bandpass")},
+ beat:function(){for(var i=0;i<3;i++){tone(60,40,.18,.6,"sine",null,0,i*.8);tone(55,38,.18,.45,"sine",null,0,i*.8+.22)}},
+ whisper:function(){hiss(1.8,3200,.08,0,"bandpass")},
+ screech:function(){tone(1500,380,1.1,.22,"sawtooth",3500,9);tone(1580,420,1.1,.16,"sawtooth",3500,11);tone(700,180,1.1,.2,"square",2000,7);hiss(.9,2500,.5,0,"highpass")},
+ thud:function(){tone(80,30,.6,.9,"sine");hiss(.4,300,.6)},
+ chime:function(){tone(880,880,1.2,.12,"sine");tone(1320,1320,1.4,.08,"sine",null,0,.15)}
+};
+var hbT=null;
+function thump(v,d){tone(110,55,.16,v,"sine",null,0,d);tone(60,38,.2,v*.8,"sine",null,0,d);hiss(.08,260,v*.5,d)}
+function hbStop(){clearTimeout(hbT);hbT=null}
+function hbStart(){hbStop();hbTick()}
+function hbTick(){
+ var h=Math.max(0,Math.min(1,(fear-25)/75)),bpm=55+95*h;
+ if(h>0){var v=Math.min(.45,.04+.5*Math.pow(h,1.3));thump(v,0);thump(v*.75,.2-.06*h)}
+ hbT=setTimeout(hbTick,60000/bpm)}
+function toggleMute(){muted=!muted;$("mt").textContent=muted?"🔇":"🔊"}
+var GP=[],GT=[],gtimer=null,gt=0;
+function mkShape(){var c=document.createElement("canvas");c.width=60;c.height=80;var x=c.getContext("2d",{willReadFrequently:true});
+ x.fillStyle="#fff";x.beginPath();x.arc(30,26,20,Math.PI,0);x.lineTo(50,70);
+ for(var i=0;i<4;i++)x.quadraticCurveTo(45-i*10,i%2?62:78,40-i*10,70);
+ x.lineTo(10,26);x.closePath();x.fill();
+ x.globalCompositeOperation="destination-out";
+ [[22,28],[38,28]].forEach(function(e){x.beginPath();x.arc(e[0],e[1],4.5,0,6.3);x.fill()});
+ x.beginPath();x.ellipse(30,42,4,7,0,0,6.3);x.fill();
+ var d=x.getImageData(0,0,60,80).data,pts=[];
+ for(var j=0;j<4800;j++)if(d[j*4+3]>128)pts.push([(j%60)/60,((j/60)|0)/80]);
+ return pts}
+function startGhost(){
+ if(!GT.length)GT=mkShape();
+ var cv=$("gc");cv.width=innerWidth;cv.height=innerHeight;
+ GP=[];for(var i=0;i<260;i++){var t=GT[Math.floor(Math.random()*GT.length)];GP.push({tx:t[0],ty:t[1],x:Math.random()*cv.width,y:Math.random()*cv.height,vx:0,vy:0,ph:Math.random()*6.3})}
+ clearInterval(gtimer);gtimer=setInterval(drawGhost,50)}
+function stopGhost(){clearInterval(gtimer);gtimer=null;var cv=$("gc");cv.getContext("2d").clearRect(0,0,cv.width,cv.height)}
+function surge(){GP.forEach(function(q){q.vx+=(Math.random()-.5)*50;q.vy+=(Math.random()-.5)*50})}
+function drawGhost(){
+ var cv=$("gc"),g=cv.getContext("2d"),W=cv.width,H=cv.height;gt+=.05;
+ g.clearRect(0,0,W,H);
+ var k=Math.pow(fear/100,.8),A=fear<8?0:Math.min(.85,(fear-8)/55);
+ if(A<=0)return;
+ var h=H*(.2+.6*k),w=h*.75,cx=W/2+Math.sin(gt*.7)*W*.03*(1-k*.5),cy=H*(.38+.2*k)+Math.sin(gt)*6,sc=(1-k)*(1-k)*70,r=1.4+k*2.6;
+ GP.forEach(function(q){
+  var px=cx+(q.tx-.5)*w+Math.sin(gt*1.3+q.ph)*sc,py=cy+(q.ty-.5)*h+Math.cos(gt*1.1+q.ph*1.7)*sc;
+  q.vx=(q.vx+(px-q.x)*.07)*.8;q.vy=(q.vy+(py-q.y)*.07)*.8;q.x+=q.vx;q.y+=q.vy;
+  g.fillStyle="rgba(110,150,215,"+A*.55+")";g.beginPath();g.arc(q.x,q.y,r*1.8,0,6.3);g.fill();
+  g.fillStyle="rgba(235,245,255,"+A+")";g.beginPath();g.arc(q.x,q.y,r*.8,0,6.3);g.fill();
+ })}
+window.addEventListener("resize",function(){var c=$("gc");c.width=innerWidth;c.height=innerHeight});
+var sayT=null;
+function say(t,ms){var b=$("bub");b.textContent=t;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");clearTimeout(sayT);if(ms)sayT=setTimeout(function(){b.textContent=FMSG[stage]},ms)}
+var FMSG=["老宅很安靜……","空氣變冷了，有東西在看著你。","身後傳來腳步聲，越來越近。","它就在你身後！快做決定！","你的肩膀……一陣冰涼。"];
+function addFear(x){if(over||seq)return;fear=Math.min(100,fear+x);fx()}
+function fx(){
+ $("vg").style.opacity=Math.min(.92,Math.pow(fear/100,1.3));$("fbar").style.width=fear+"%";
+ var st=fear>=93?4:fear>=85?3:fear>=60?2:fear>=30?1:0;
+ if(st>stage){stage=st;if(st===1)SFX.wind();if(st===2)SFX.steps();if(st===3){SFX.cry()}if(st===4){surge()}say(FMSG[st])}
+ if(fear>=100)caughtSeq()}
+function startTick(){clearInterval(ftick);ftick=setInterval(function(){if(!$("game").classList.contains("hide"))addFear(.85)},1000)}
+var TASKS={
+ mirror:{m:"orb",s:6,t:"🌑 用手遮住鏡頭，周圍的鬼火會在黑暗中亮起。讓它們燒得夠亮，鏡子就會顯影。"},
+ live:{m:"mist",s:9,t:"👋 對著鏡頭揮手，把籠罩畫面的白霧撥開。霧會慢慢飄回來，要持續揮動。"},
+ file:{m:"ember",s:20,t:"🟥 拿一個紅色的東西（衣服、杯子、紙都可以）對著鏡頭，散落的火星會被紅色吸引，聚成紅蠟封印。"}
+};
+var seen={},notes=[],stream=null,timer=null;
+function $(i){return document.getElementById(i)}
+function show(id){["intro","cam","game","pick","end"].forEach(function(x){$(x).classList.toggle("hide",x!==id)});$("bub").classList.toggle("hide",id!=="game");$("nb").classList.toggle("hide",id!=="game");if(id!=="game"){hideTop();$("np").classList.add("hide")}}
+function tile(o,kind){var b=document.createElement("button");b.className="tile";b.id=kind+o.id;
+ b.innerHTML='<div class="e">'+ic(o,40)+'</div><b>'+o.n+'</b><small>'+o.r+'</small><span class="seen"></span>';
+ b.onclick=function(){look(o,kind,b)};return b}
+function stopTest(){clearInterval(ttimer);ttimer=null;if(tstream){tstream.getTracks().forEach(function(t){t.stop()});tstream=null}}
+var inApp=/Line\/|Instagram|FBAN|FBAV|FB_IAB|MicroMessenger|TikTok/i.test((typeof navigator!=="undefined"&&navigator.userAgent)||"");
+var INAPP="⚠️ 你正在使用 LINE／Instagram 這類 App 的內建瀏覽器，它們常常擋住鏡頭。建議點右下角的「⋮」或右上角選單，選「用瀏覽器開啟」（Chrome／Safari）後再測試。";
+function camScreen(){stopTest();$("cc").classList.add("hide");$("cGo").classList.add("hide");$("cOn").textContent="開啟鏡頭並測試";$("ct").textContent=inApp?INAPP:"";show("cam")}
+function beginGame(on){stopTest();camOn=on;start()}
+function camTest(){
+ stopTest();$("cGo").classList.add("hide");$("cc").classList.add("hide");$("cOn").textContent="重新測試";
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("ct").textContent="❌ 這個環境無法使用鏡頭。你可以選擇不使用鏡頭，改用按鈕直接解鎖證物。";return}
+ $("ct").textContent="正在要求鏡頭權限……請在彈出的視窗中按「允許」。";
+ navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(function(st){
+  tstream=st;var v=$("tv");v.srcObject=st;if(v.play)v.play();$("cc").classList.remove("hide");
+  var cv=document.createElement("canvas");cv.width=32;cv.height=24;
+  var cx=cv.getContext("2d",{willReadFrequently:true}),prev=null,t0=Date.now(),hit=0,ready=false;
+  $("ct").textContent="鏡頭啟動中……";
+  ttimer=setInterval(function(){
+   if(!v.videoWidth){if(Date.now()-t0>6000){stopTest();$("cc").classList.add("hide");$("ct").textContent="❌ 鏡頭已授權，但一直沒有畫面，可能被其他程式佔用。請關閉其他使用鏡頭的程式後重新測試。"}return}
+   if(!ready){ready=true;t0=Date.now();$("ct").textContent="📷 鏡頭已啟動。請對著鏡頭揮揮手，確認動作偵測可用。"}
+   try{
+    cx.drawImage(v,0,0,32,24);
+    var d=cx.getImageData(0,0,32,24).data,cur=new Uint8Array(768),mv=0;
+    for(var i=0;i<768;i++){var y=(d[i*4]+d[i*4+1]+d[i*4+2])/3;cur[i]=y;if(prev)mv+=Math.abs(y-prev[i])}
+    prev=cur;mv/=768;if(mv>14)hit++;
+    if(hit>=3){clearInterval(ttimer);ttimer=null;$("ct").textContent="✅ 鏡頭與動作偵測都正常！";$("cGo").classList.remove("hide")}
+    else if(Date.now()-t0>9000){clearInterval(ttimer);ttimer=null;$("ct").textContent="⚠️ 看得到畫面，但沒有偵測到動作。請確認光線足夠、手有在鏡頭前揮動。你可以重新測試，也可以直接開始。";$("cGo").classList.remove("hide")}
+   }catch(e){}
+  },100);
+ }).catch(function(e){
+  var n=e&&e.name,m=n==="NotAllowedError"||n==="SecurityError"?"❌ 沒有取得鏡頭權限。請在瀏覽器的網址列或設定中允許使用鏡頭，再按「重新測試」。":n==="NotFoundError"?"❌ 找不到鏡頭裝置。":"❌ 無法開啟鏡頭，可能是這個環境不允許。";
+  $("ct").textContent=(inApp?INAPP:m)+" 你也可以不使用鏡頭直接開始。"})}
+var BASE=["....HHHH....","...HHHHHH...","...HSSSSH...","...SESSES...","...SSSSSS...","....SSSS....","..TTTTTTTT..",".ATTTTTTTTA.",".ATTTTTTTTA.",".STTTTTTTTS.","..BBBBBBBB..","..BBBBBBBB..","..BBB..BBB..","..BBB..BBB..","..DDD..DDD..","..DDD..DDD.."];
+var LEGS1=["..BBB..BBB..","..BBB..BBB..","...DD..DDD..","..DDD...DD.."];
+var SP={
+ me:{pal:{H:"#3b2a20",S:"#f0c8a0",T:"#8a7358",B:"#3d3a46",D:"#111111",F:"#5a4630",R:"#c0392b"},rows:{0:"....FFFF....",1:"..FFFFFFFF.."},px:[[7,5,"R"],[8,5,"R"],[8,6,"R"]]},
+ zhou:{pal:{H:"#e6e6ea",S:"#e0b895",T:"#1d1d22",B:"#26262d",D:"#111111",W:"#f2f2f2",R:"#c0392b"},px:[[7,5,"W"],[7,6,"W"],[8,5,"W"],[8,6,"W"],[6,5,"R"],[6,6,"R"]]},
+ kai:{pal:{H:"#2b2b3a",S:"#f0c8a0",T:"#3f7fbf",B:"#2e4a73",D:"#eeeeee",K:"#3a3d44",L:"#8fc5e8",R:"#e74c3c"},rows:{0:"...HHHHHH..."},px:[[4,9,"K"],[4,10,"K"],[4,11,"R"],[5,9,"K"],[5,10,"K"],[5,11,"K"],[6,9,"K"],[6,10,"L"],[6,11,"L"],[7,9,"K"],[7,10,"K"],[7,11,"K"]]},
+ lin:{pal:{H:"#8a6a45",S:"#f0c8a0",T:"#1e1e24",B:"#1e1e24",D:"#15151a",W:"#f4f4f6",L:"#c9ced6"},rows:{0:"...WWWWWW...",1:"..WLWWWWLW..",2:"..HHSSSSHH..",3:"..HSESSESH..",4:"...SSSSSS...",5:"....WWWW....",6:"..TLTTTTLT..",7:".TTLWWWWLTT.",8:".TTLWWWWLTT.",9:".STLWWWWLTS.",10:".TTWWWWWWTT.",11:".TTWWWWWWTT.",12:".TTWWWWWWTT.",13:".TTLWWWWLTT.",14:".TTTTTTTTTT.",15:"..DDD..DDD.."}},
+ wu:{pal:{H:"#cfcfd6",S:"#e8c4a0",T:"#8a4f6a",B:"#5b4a6b",D:"#3a2a2a",C:"#6b4a2a"},rows:{12:"..BBBBBBBB..",13:"..BBBBBBBB.."},px:[[7,11,"C"],[8,11,"C"],[9,11,"C"],[10,11,"C"],[11,11,"C"],[12,11,"C"],[13,11,"C"],[14,11,"C"]]}
+};
+var OBJ={
+ mirror:{pal:{F:"#7a5a3a",G:"#8fc5e8",W:"#e9f6ff"},rows:["...FFFFFF...","..FFFFFFFF..",".FFGGGGGGFF.",".FGGWGGGGGF.",".FGWGGGGGGF.",".FGGGGGGGGF.",".FGGGGGGGGF.",".FGGGGWGGGF.",".FGGGGGWGGF.",".FGGGGGGGGF.",".FGGGGGGGGF.",".FFGGGGGGFF.","..FFFFFFFF..","...F....F...","..FF....FF.."]},
+ live:{pal:{F:"#4a4f58",G:"#58d68d",K:"#2e8b57",R:"#ff4d4d"},rows:[".FFFFFFFFFFFF.",".FGGGGGGGGGGF.",".FGKKGGGGGGRF.",".FGGGKKKGGGGF.",".FGGKKGGKKGGF.",".FGGGKKKGGGGF.",".FGGGGGGGGGGF.",".FFFFFFFFFFFF.",".....FFFF.....","...FFFFFFFF...","..FFFFFFFFFF.."]},
+ file:{pal:{F:"#8a6d3b",P:"#d9b86c",L:"#7a6a45",R:"#c0392b"},rows:[".FFFFFF.......",".FPPPPPFFFFFF.",".FPPPPPPPPPPF.",".FPLLLLLLLLPF.",".FPPPPPPPPPPF.",".FPLLLLLLPPPF.",".FPPPPPPPPPPF.",".FPPPPPRRPPPF.",".FPPPPPRRPPPF.",".FPPPPPPPPPPF.",".FFFFFFFFFFFF."]},
+ sofa:{pal:{C:"#8a3b3b",D:"#a64848",L:"#6b2b2b",A:"#6f2d2d",F:"#3b2a20"},rows:["..CCCCCCCCCCCCCC..",".CCCCCCCCCCCCCCCC.",".CCCCCCCCCCCCCCCC.","AACCCCCCCCCCCCCCAA","AADDDDDDDLDDDDDDAA","AADDDDDDDLDDDDDDAA","AAAAAAAAAAAAAAAAAA",".FF............FF."]},
+ fire:{pal:{F:"#5b4a3a",B:"#8a5a44",K:"#14100d",R:"#e8590c",Y:"#ffd43b"},rows:["FFFFFFFFFFFFFF",".FFFFFFFFFFFF.",".FBBBBBBBBBBF.",".FBBKKKKKKBBF.",".FBKKKKKKKKBF.",".FBKKKRRKKKBF.",".FBKKRYYRKKBF.",".FBKRYYYYRKBF.",".FBBBBBBBBBBF.",".FFFFFFFFFFFF."]},
+ shelf:{pal:{F:"#4a3526",R:"#b5483a",B:"#3f6fa8",G:"#4f8a5b",Y:"#d9a441"},rows:["FFFFFFFFFFFF","FRBGYRBGRBYF","FRBGYRBGRBYF","FRBGYRBGRBYF","FFFFFFFFFFFF","FGYRBGYRBGRF","FGYRBGYRBGRF","FGYRBGYRBGRF","FFFFFFFFFFFF","FBRGYBRGYBRF","FBRGYBRGYBRF","FBRGYBRGYBRF","FFFFFFFFFFFF","FFFFFFFFFFFF"]},
+ ctable:{pal:{T:"#6b4a2f",L:"#8a6a45",F:"#3b2a20",Y:"#ffd43b",W:"#f2f2f2"},rows:["......Y.....","......W.....","TTTTTTTTTTTT","TLLLLLLLLLLT","TTTTTTTTTTTT",".FF......FF.",".FF......FF.",".FF......FF."]},
+ chair:{pal:{C:"#3f6b6b",D:"#5a8a8a",A:"#305454",F:"#3b2a20"},rows:["..CCCCCCCC..",".CCCCCCCCCC.",".CCCCCCCCCC.","ACCCCCCCCCCA","AADDDDDDDDAA","AADDDDDDDDAA","AAAAAAAAAAAA",".FF......FF."]},
+ clock:{pal:{F:"#5a3d28",W:"#efe6cf",K:"#222222",G:"#3a2a1c",P:"#d9a441"},rows:["..FFFF..",".FFFFFF.","FFWWWWFF","FFWKKWFF","FFWWKWFF","FFWWWWFF",".FFFFFF.",".FGGGGF.",".FGPGGF.",".FGGPGF.",".FGGGGF.",".FGPGGF.",".FGGGGF.",".FFFFFF.",".FFFFFF.","FFFFFFFF","FFFFFFFF"]},
+ plant:{pal:{G:"#3c8d4f",L:"#6bbf7a",P:"#a0522d"},rows:["..G..G..",".GGGGGG.","GGLGGLGG",".GGGGGG.","..GGGG..","...GG...","..PPPP..",".PPPPPP.",".PPPPPP.","..PPPP.."]},
+ lamp:{pal:{Y:"#e6b85c",L:"#fff3b0",F:"#3b2a20"},rows:[".YYYY.","YLLLLY","YYYYYY",".FFFF.","..FF..","..FF..","..FF..","..FF..","..FF..","..FF..","..FF..","..FF..",".FFFF.","FFFFFF"]},
+ fire2:{pal:{"M": "#6b3f26", "m": "#4a2a18", "T": "#3f7f78", "t": "#2f6660", "K": "#14100d", "R": "#e8590c", "Y": "#ffd43b", "B": "#c9a23c", "L": "#e6c98a", "S": "#4a4a4a"},rows:["..LLLL...........Y....", ".LLLLLL..........B....", "...BB............B....", "MMMMMMMMMMMMMMMMMMMMMM", "mMMMMMMMMMMMMMMMMMMMMm", "mMMTTTTTTTTTTTTTTTTMMm", "mMMTTTKKKKKKKKKKTTTMMm", "mMMtTtKKKKKKKKKKtTtMMm", "mMMTTTKKKRRRRKKKTTTMMm", "mMMtTtKKRRYYRRKKtTtMMm", "mMMTTTKRRYYYYRRKTTTMMm", "mMMtTtKRYYYYYYRKtTtMMm", "mMMTTTKKKKKKKKKKTTTMMm", "mMMBBBBBBBBBBBBBBBBMMm", "SSSSSSSSSSSSSSSSSSSSSS"]},
+ sofa2:{pal:{"C": "#6e2230", "D": "#8f3345", "K": "#451420", "G": "#3f7a52", "g": "#2f5f40", "O": "#a39a3a", "o": "#7d762a", "T": "#55603f", "t": "#3f4a2e", "F": "#2a1a12"},rows:["...DDDDDDDDDDDDDDDDDDDDDDDD...", "..CCCCCCCCCCCCCCCCCCCCCCCCCC..", "..CCCKCCCKCCCKCCCKCCCKCCCKCC..", "DDDDCGGGGGCKCCCKCCCKCGGGGGDDDD", "DDDDCGGGGGOOOOCCCKCCCGGGGGDDDD", "CCCCCGGGGGOOOOCTtTTtTGGGGGCCCC", "CCCCDgggggooooDtTTtTTgggggCCCC", "CCCCCCCCCCCKCCCTTtTTtTTCCCCCCC", "CCCCCCCCCCCKCCCTtTTtTTtCCCCCCC", "CCCCCCCCCCCKCCCtTTtTTtTCCCCCCC", "..KKKKKKKKKKKKKKKKKKKKKKKKKK..", "...FF....................FF..."]},
+ wusit:{pal:{"A": "#8a516b", "B": "#d6d6da", "C": "#0f0f0f", "D": "#4b3c58", "E": "#f1cca7", "F": "#7d7d7d", "G": "#72212d", "H": "#564e71", "I": "#34292a", "J": "#942d3d", "K": "#915b74", "X": "#3a1018", "W": "#5a3a2a"},rows:[".....................", "........BBBB.........", ".......BBBBBB........", ".......BEEEEB........", ".....GGECEECEGG......", "....JJJEEEEEEJJJG....", "...JGGGGEEEEGGGGGJ...", "...GGGGKAAAAAKGGGG...", "...GGGKKKKKKKKKGGG...", "..CGGKKKKKKKKKKKGGC..", ".JJJCKKKAKKKAKKKCJJJ.", ".GGGCKKEEDDDEEKKCGGG.", ".GGGCCHHHDDDHHHCCGGG.", "..GGCCHHHCCCHHHCCGG..", "..GGJJHHHJJJHHHJJGG..", "..GGJJHHHJJJHHHJJGG..", "..GGJJIIIJJJIIIJJGG..", "..GXXXXXXXXXXXXXXXG..", "...W.............W..."]},
+ stable:{pal:{"L": "#e6c98a", "B": "#c9a23c", "T": "#8a6a45", "U": "#5a3d28"},rows:["...LLLL...", "..LLLLLL..", "..LLLLLL..", "....BB....", "....BB....", "....BB....", "TTTTTTTTTT", "UUUUUUUUUU", "....UU....", "....UU....", "....UU....", "....UU....", "..UUUUUU..", ".UUUUUUUU."]},
+ pouf:{pal:{"C": "#6e2230", "D": "#8f3345", "K": "#451420", "F": "#2a1a12"},rows:[".DDDDDDDDDD.", "CCCCCCCCCCCC", "CCCCCKCCCCCC", "CCCCCCCCCCCC", ".KKKKKKKKKK.", "..FF....FF.."]}
+};
+OBJ.shelf2={pal:OBJ.shelf.pal,rows:OBJ.shelf.rows.map(function(r){return r+r.slice(1)})};
+var SPC={};
+function sprite(key,fr){var ck=key+(fr||0);if(SPC[ck])return SPC[ck];
+ var rows,pal,sp=SP[key],nol=!!(OBJ[key]&&OBJ[key].nol);
+ if(sp){rows=BASE.slice();if(fr===1)for(var i=0;i<4;i++)rows[12+i]=LEGS1[i];
+  Object.keys(sp.rows||{}).forEach(function(r){rows[r]=sp.rows[r]});
+  rows=rows.map(function(r){return r.split("")});
+  (sp.px||[]).forEach(function(p){rows[p[0]][p[1]]=p[2]});
+  pal=Object.assign({E:"#111111",A:sp.pal.T},sp.pal)}
+ else{var ob=OBJ[key];rows=ob.rows.map(function(r){return r.split("")});pal=ob.pal}
+ var h=rows.length,w=rows[0].length,c=document.createElement("canvas");c.width=w+2;c.height=h+2;var x=c.getContext("2d");
+ function on(r,q){return r>=0&&q>=0&&r<h&&q<w&&rows[r][q]!=="."}
+ for(var r=-1;r<=h;r++)for(var q=-1;q<=w;q++){
+  if(on(r,q)){x.fillStyle=pal[rows[r][q]]||"#ff00ff";x.fillRect(q+1,r+1,1,1)}
+  else if(!nol&&(on(r-1,q)||on(r+1,q)||on(r,q-1)||on(r,q+1))){x.fillStyle="#0d0a08";x.fillRect(q+1,r+1,1,1)}}
+ return SPC[ck]=c}
+function spr(g,key,x,yb,fr,al,sw){var c=sprite(key,fr),k=(OBJ[key]&&OBJ[key].k)||3;g.imageSmoothingEnabled=false;
+ g.fillStyle="rgba(0,0,0,.35)";g.beginPath();g.ellipse(x,yb-2,sw||14,5,0,0,6.3);g.fill();
+ g.globalAlpha=al==null?1:al;g.drawImage(c,Math.round(x-c.width*k/2),Math.round(yb-c.height*k),c.width*k,c.height*k);g.globalAlpha=1}
+function ic(o,h){var k=o&&o.id;if(k==="wu")k="wusit";if(k&&(SP[k]||OBJ[k])){try{return'<img src="'+sprite(k,0).toDataURL()+'" alt="" style="height:'+h+'px;image-rendering:pixelated;vertical-align:middle">'}catch(e){}}return o.e}
+var W={x:180,y:235,tx:null,ty:null,keys:{},near:null,nk:"",timer:null,t:0};
+var FURN=[{id:"fire2",x:180,y:88,hw:38,hh:14,sw:34},{id:"shelf2",x:66,y:88,hw:38,hh:14,sw:34},{id:"sofa2",x:180,y:160,hw:48,hh:14,sw:42},{id:"stable",x:283,y:90,hw:18,hh:12,sw:14},{id:"ctable",x:180,y:276,hw:24,hh:12,sw:18},{id:"plant",x:338,y:378,hw:16,hh:14,sw:12}];
+var POS={mirror:[34,190],live:[34,300],file:[328,176]};
+var BG=null;
+function items(){var a=[];S.forEach(function(o){a.push({o:o,k:"s",x:POS[o.id][0],y:POS[o.id][1]})});E.forEach(function(o){a.push({o:o,k:"e",x:POS[o.id][0],y:POS[o.id][1]})});return a}
+function startWorld(){
+ var sl=[[95,205],[255,185],[115,335],[205,335]],n=0;
+ for(var i=sl.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=sl[i];sl[i]=sl[j];sl[j]=t}
+ S.forEach(function(o){POS[o.id]=o.id==="wu"?[282,276]:sl[n++]});
+ try{$("wd").getContext("2d",{alpha:false})}catch(e){}
+ W.x=180;W.y=220;W.tx=null;W.near=null;W.nk="";W.t=0;
+ clearInterval(W.timer);W.timer=setInterval(wStep,33)}
+function stopWorld(){clearInterval(W.timer);W.timer=null}
+function doAct(){var n=W.near;if(!n||over||seq)return;look(n.o,n.k,$((n.k==="s"?"s":"e")+n.o.id))}
+function mkBG(){
+ var c=document.createElement("canvas");c.width=360;c.height=420;var g=c.getContext("2d");
+ g.fillStyle="#3a2b2a";g.fillRect(0,0,360,112);
+ for(var y=0;y<80;y+=16)for(var x=((y/16)%2?8:0);x<360;x+=16){g.fillStyle="#473531";g.fillRect(x+7,y+2,2,2);g.fillRect(x+5,y+4,6,2);g.fillRect(x+7,y+6,2,2)}
+ g.fillStyle="#2c3a2f";g.fillRect(0,80,360,28);
+ g.strokeStyle="#1d281f";g.lineWidth=2;for(var x=6;x<350;x+=50)g.strokeRect(x,86,44,18);
+ g.fillStyle="#4a3626";g.fillRect(0,78,360,4);g.fillStyle="#2a1d15";g.fillRect(0,108,360,6);
+ for(var r=0,y2=114;y2<420;y2+=20,r++){g.fillStyle=r%2?"#4a3222":"#503625";g.fillRect(0,y2,360,20);g.fillStyle="#2e1e14";g.fillRect(0,y2,360,1);for(var k=((r*37)%60);k<360;k+=60)g.fillRect(k,y2,1,20)}
+ g.fillStyle="#4a1f20";g.fillRect(66,176,228,196);
+ g.strokeStyle="#b8923f";g.lineWidth=2;g.strokeRect(71,181,218,186);
+ g.fillStyle="#6a2c2c";g.fillRect(77,187,206,174);
+ g.strokeStyle="#3a1a1a";g.strokeRect(87,197,186,154);
+ g.fillStyle="#c9a45c";g.beginPath();g.moveTo(180,214);g.lineTo(232,274);g.lineTo(180,334);g.lineTo(128,274);g.closePath();g.fill();
+ g.fillStyle="#2c4a5a";g.beginPath();g.moveTo(180,232);g.lineTo(216,274);g.lineTo(180,316);g.lineTo(144,274);g.closePath();g.fill();
+ g.fillStyle="#c9a45c";[[108,220],[252,220],[108,328],[252,328]].forEach(function(p){g.beginPath();g.moveTo(p[0],p[1]-9);g.lineTo(p[0]+9,p[1]);g.lineTo(p[0],p[1]+9);g.lineTo(p[0]-9,p[1]);g.closePath();g.fill()});
+ g.fillStyle="#d8c9a0";for(var f=180;f<368;f+=6){g.fillRect(62,f,4,2);g.fillRect(294,f,4,2)}
+ g.fillStyle="#a8843c";g.beginPath();g.ellipse(180,36,22,28,0,0,6.3);g.fill();
+ g.fillStyle="#6f8283";g.beginPath();g.ellipse(180,36,17,23,0,0,6.3);g.fill();
+ g.fillStyle="#a9bcbc";g.fillRect(170,22,2,8);g.fillRect(173,19,2,2);
+ g.fillStyle="#7a5a2c";g.fillRect(108,8,44,58);g.fillStyle="#2f4d3c";g.fillRect(112,12,36,50);
+ g.fillStyle="#c9a45c";g.fillRect(129,18,2,38);g.fillRect(121,28,18,2);g.fillRect(123,40,14,2);g.fillRect(125,50,10,2);
+ g.fillStyle="#7a5a2c";g.fillRect(14,24,18,24);g.fillStyle="#52483a";g.fillRect(17,27,12,18);
+ g.fillStyle="#7a5a2c";g.fillRect(232,22,18,22);g.fillStyle="#3a4a52";g.fillRect(235,25,12,16);
+ g.fillStyle="#0e1a2e";g.fillRect(306,12,40,52);
+ g.fillStyle="#6b5a4a";g.fillRect(302,10,48,3);g.fillRect(302,64,48,3);g.fillRect(302,10,4,57);g.fillRect(346,10,4,57);g.fillRect(325,12,2,52);g.fillRect(306,36,40,2);
+ g.fillStyle="#5a4636";g.fillRect(300,67,52,5);
+ g.fillStyle="#2f5a3a";g.fillRect(290,8,13,68);g.fillRect(350,8,13,68);
+ g.fillStyle="#244630";[294,298,354,358].forEach(function(x){g.fillRect(x,8,1,68)});
+ g.fillStyle="#a8843c";g.fillRect(286,6,80,4);
+ g.fillStyle="#8c8c86";g.fillRect(306,80,40,26);g.fillStyle="#5e5e58";for(var q=309;q<344;q+=6)g.fillRect(q,83,2,20);g.fillStyle="#a2a29a";g.fillRect(306,78,40,3);
+ return c}
+function wStep(){
+ var cv=$("wd");if(!cv||$("game").classList.contains("hide"))return;
+ var g=cv.getContext("2d"),dt=.033,sp=120,dx=0,dy=0,K=W.keys;W.t+=dt;
+ if(K.ArrowLeft||K.a)dx-=1;if(K.ArrowRight||K.d)dx+=1;if(K.ArrowUp||K.w)dy-=1;if(K.ArrowDown||K.s)dy+=1;
+ if(!dx&&!dy&&W.tx!==null){var vx=W.tx-W.x,vy=W.ty-W.y,d=Math.sqrt(vx*vx+vy*vy);if(d>6){dx=vx/d;dy=vy/d}else W.tx=null}
+ if(seq){dx=0;dy=0;W.tx=null}
+ var l=Math.sqrt(dx*dx+dy*dy);if(l>1){dx/=l;dy/=l}
+ var its=items();
+ function hit(x,y){return its.some(function(it){return it.k==="s"&&Math.hypot(x-it.x,y-it.y)<(it.o.id==="wu"?38:26)})||FURN.some(function(f){return Math.abs(x-f.x)<f.hw&&Math.abs(y-f.y)<f.hh})}
+ var nx=Math.max(24,Math.min(336,W.x+dx*sp*dt)),ny=Math.max(96,Math.min(402,W.y+dy*sp*dt));
+ if(!hit(nx,ny)){W.x=nx;W.y=ny}else if(!hit(nx,W.y))W.x=nx;else if(!hit(W.x,ny))W.y=ny;
+ var best=null,bd=48;its.forEach(function(it){var d=Math.hypot(W.x-it.x,W.y-it.y)-(it.o.id==="wu"?10:0);if(d<bd){bd=d;best=it}});
+ W.near=best;var nk=best?best.k+best.o.id:"";
+ if(nk!==W.nk){W.nk=nk;var b=$("act");b.disabled=!best;b.textContent=best?(best.k==="s"?"💬 與"+best.o.n+"交談":"🔎 調查"+best.o.n):"走近目標後點我互動"}
+ g.clearRect(0,0,360,420);
+ if(!BG)BG=mkBG();g.drawImage(BG,0,0);
+ var fl=Math.sin(W.t*.7)>.965;
+ g.save();g.beginPath();g.rect(306,12,40,52);g.clip();
+ g.fillStyle=fl?"rgba(207,216,255,.8)":"rgba(14,26,46,.9)";g.fillRect(306,12,40,52);
+ g.strokeStyle="rgba(150,170,200,.5)";g.lineWidth=1;
+ for(var r=0;r<8;r++){var rx=306+((r*7+Math.floor(W.t*60))%40),ry=12+((r*13+Math.floor(W.t*90))%52);g.beginPath();g.moveTo(rx,ry);g.lineTo(rx-2,ry+5);g.stroke()}
+ g.restore();
+ g.fillStyle="#6b5a4a";g.fillRect(325,12,2,52);g.fillRect(306,36,40,2);
+ var fk=.22+.06*Math.sin(W.t*9)+.03*Math.sin(W.t*23);
+ [[180,108,140,"255,120,40",fk],[283,72,90,"255,200,100",.16],[152,52,60,"255,210,120",.1]].forEach(function(l){var gr=g.createRadialGradient(l[0],l[1],0,l[0],l[1],l[2]);gr.addColorStop(0,"rgba("+l[3]+","+l[4]+")");gr.addColorStop(1,"rgba("+l[3]+",0)");g.fillStyle=gr;g.fillRect(l[0]-l[2],l[1]-l[2],l[2]*2,l[2]*2)});
+ g.textAlign="center";g.textBaseline="middle";
+ var mv=!!(dx||dy),dl=its.map(function(it,i){return{y:it.y,f:function(){
+  var bob=it.k==="s"?Math.round(Math.sin(W.t*2+i)):0,sn=!!seen[it.k+it.o.id],wr=it.k==="s"&&wrong[it.o.id];
+  if(it.k==="e"&&!sn){g.strokeStyle="rgba(183,139,224,"+(.45+.3*Math.sin(W.t*4))+")";g.lineWidth=2;g.beginPath();g.arc(it.x,it.y,26,0,6.3);g.stroke()}
+  if(best===it){g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=2;g.beginPath();g.ellipse(it.x,it.y+20,24,9,0,0,6.3);g.stroke()}
+  spr(g,it.o.id==="wu"?"wusit":it.o.id,it.x,it.y+22+bob,0,wr?.35:1);
+  g.font="11px sans-serif";g.fillStyle=sn?"#7fd1a0":"#d8d0c6";g.fillText((wr?"✖ ":sn?"✓ ":"")+it.o.n,it.x,it.y+36)}}});
+ FURN.forEach(function(f){dl.push({y:f.y,f:function(){spr(g,f.id,f.x,f.y+22,0,1,f.sw)}})});
+ dl.push({y:W.y,f:function(){spr(g,"me",W.x,W.y+22+(mv&&Math.floor(W.t*8)%2?-1:0),mv&&Math.floor(W.t*8)%2?1:0)}});
+ dl.sort(function(p,q){return p.y-q.y});dl.forEach(function(d){d.f()})}
+(function(){var cv=$("wd"),down=false;
+ function pt(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*360,(e.clientY-r.top)/r.height*420]}
+ cv.addEventListener("pointerdown",function(e){down=true;var p=pt(e);W.tx=p[0];W.ty=p[1];try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+ cv.addEventListener("pointermove",function(e){if(down){var p=pt(e);W.tx=p[0];W.ty=p[1]}});
+ cv.addEventListener("pointerup",function(){down=false});cv.addEventListener("pointercancel",function(){down=false});
+ function kk(e){return e.key.length===1?e.key.toLowerCase():e.key}
+ window.addEventListener("keydown",function(e){var k=kk(e);W.keys[k]=1;
+  if((k==="e"||k==="Enter")&&!$("game").classList.contains("hide"))doAct();
+  if(k.indexOf("Arrow")===0&&!$("game").classList.contains("hide"))e.preventDefault()});
+ window.addEventListener("keyup",function(e){delete W.keys[kk(e)]});
+ $("act").onclick=doAct})();
+var topT=null;
+function idle(){$("panel").className="card q mini";$("panel").textContent="走近嫌疑人或證物，按下互動。"}
+function showTop(o,kind){var d=$("top");
+ d.innerHTML='<b>'+ic(o,22)+' '+o.n+'</b><div>'+(kind==="s"?'「'+o.t+'」':o.t)+'</div><i class="tb"></i>';
+ d.classList.remove("hide");d.classList.remove("pop");void d.offsetWidth;d.classList.add("pop");
+ clearTimeout(topT);topT=setTimeout(hideTop,5000)}
+function hideTop(){clearTimeout(topT);$("top").classList.add("hide")}
+var seq=false,jtm=[];
+function jt(f,ms){jtm.push(setTimeout(f,ms))}
+function jline(t){var e=$("jt");e.classList.remove("on");jt(function(){e.textContent=t;e.classList.add("on")},350)}
+function jreset(){jtm.forEach(clearTimeout);jtm=[];seq=false;var j=$("jump");j.classList.remove("on");j.classList.add("hide");$("jt").classList.remove("on");$("wd").style.transform=""}
+function caughtSeq(){
+ if(over||seq)return;seq=true;clearInterval(ftick);hideTop();$("np").classList.add("hide");stopCam();
+ var wd=$("wd"),vg=$("vg"),n=0;
+ var shake=setInterval(function(){wd.style.transform="translate("+((Math.random()-.5)*8)+"px,"+((Math.random()-.5)*8)+"px)"},50);
+ var flick=setInterval(function(){n++;vg.style.opacity=n%2?.35:.95},700);
+ surge();say("它就在你身後……");
+ jt(function(){surge()},1300);
+ jt(function(){clearInterval(shake);clearInterval(flick);wd.style.transform="";var j=$("jump");j.classList.remove("hide");void j.offsetWidth;j.classList.add("on")},2300);
+ jt(function(){jline("燈，滅了。")},3200);
+ jt(function(){SFX.whisper();jline("背後傳來冰冷的呼吸……")},4700);
+ jt(function(){jline("你想回頭，但身體動不了。")},6300);
+ jt(scare,8000);
+ jt(endCaught,9700)}
+function scare(){
+ var cv=$("jc"),g=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+ var te=$("jt");te.style.transition="none";te.classList.remove("on");jt(function(){te.style.transition=""},150);
+ hbStop();SFX.screech();
+ cv.style.transition="none";cv.style.opacity=1;g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);
+ var iv=setInterval(function(){cv.style.transform="translate("+((Math.random()-.5)*14)+"px,"+((Math.random()-.5)*14)+"px)"},40);
+ jt(function(){cv.style.transition="opacity .7s";cv.style.opacity=0},180);
+ jt(function(){clearInterval(iv);cv.style.transform="";cv.style.transition="";cv.style.opacity=1;g.fillStyle="#000";g.fillRect(0,0,cv.width,cv.height)},1000)}
+function endCaught(){
+ var j=$("jump");
+ finish("👻 你被抓走了","你調查得太久，老宅的燈全滅了。冰冷的手從背後按住你的肩膀……<br><br><b>真正的鬼是"+ghost.n+"。</b>"+ghost.d+"祂的證詞早就露出破綻：「"+ghost.tg+"」",true);
+ j.classList.remove("on");jt(function(){j.classList.add("hide")},700)}
+function toggleNotes(){$("np").classList.toggle("hide")}
+function renderNotes(){var n=$("np");$("nc").textContent=notes.length||"";
+ n.innerHTML='<b>🗒️ 筆記</b> <span class="q">點圖案可再看一次</span>';
+ if(!notes.length){var e=document.createElement("p");e.className="q";e.textContent="尚無筆記。看過的證詞與證物會收在這裡。";n.appendChild(e);return}
+ var w=document.createElement("div");w.className="chips";w.style.marginTop="10px";
+ notes.forEach(function(x){var c=document.createElement("button");c.className="chip"+(x.kind==="e"?" ev":"");
+  c.innerHTML='<i>'+(x.kind==="e"?"🔎":"💬")+'</i><span class="e">'+ic(x.o,32)+'</span><small>'+x.o.n+'</small>';
+  c.onclick=function(){showTop(x.o,x.kind)};w.appendChild(c)});
+ n.appendChild(w)}
+function start(){stopCam();ac();jreset();seen={};notes=[];wrong={};over=false;fear=0;stage=0;build();
+ $("sus").innerHTML="";$("evi").innerHTML="";
+ S.forEach(function(o){$("sus").appendChild(tile(o,"s"))});
+ E.forEach(function(o){$("evi").appendChild(tile(o,"e"))});
+ $("panel").className="card q mini";$("panel").textContent="走近嫌疑人或證物，按下互動。";
+ renderNotes();hideTop();$("np").classList.add("hide");upd();fx();say(FMSG[0]);startTick();startGhost();startWorld();hbStart();show("game");window.scrollTo(0,0)}
+function look(o,kind,b,done){
+ if(over||seq)return;
+ document.querySelectorAll(".tile").forEach(function(x){x.classList.remove("on")});b.classList.add("on");
+ stopCam();if(kind==="e"&&camOn&&!done&&!seen[kind+o.id]){challenge(o);return}
+ idle();showTop(o,kind);
+ var first=!seen[kind+o.id];
+ if(first){seen[kind+o.id]=1;notes.push({o:o,kind:kind});
+  b.querySelector(".seen").textContent="已查看";renderNotes();
+  if(kind==="e")SFX[{mirror:"cry",live:"steps",file:"creak"}[o.id]]()}
+ upd();addFear(first?(kind==="e"?6:3):4)}
+function stopCam(){if(timer)clearInterval(timer);timer=null;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
+function challenge(o){
+ var b=$("e"+o.id),k=TASKS[o.id];
+ $("panel").className="card";
+ $("panel").innerHTML='<b>'+ic(o,22)+' '+o.n+'</b><p>'+k.t+'</p><div class="cw"><video id="cv" playsinline muted autoplay></video><canvas id="pc"></canvas></div><div class="bar"><i id="bi"></i></div><p class="q" id="cs">正在開啟鏡頭…</p><button class="btn ghost" id="skip">無法使用鏡頭？直接查看</button>';
+ try{$("panel").scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}
+ var fin=function(){stopCam();look(o,"e",b,true)};
+ $("skip").onclick=fin;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("cs").textContent="這個環境無法使用鏡頭，請用下方按鈕。";return}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(function(s){
+  var v=$("cv");if(!v){s.getTracks().forEach(function(t){t.stop()});return}
+  stream=s;v.srcObject=s;if(v.play)v.play();
+  var pc=$("pc"),W=pc.width=360,H=pc.height=270,g=pc.getContext("2d");
+  var cv=document.createElement("canvas");cv.width=32;cv.height=24;
+  var cx=cv.getContext("2d",{willReadFrequently:true}),prev=null,p=0,glow=0,N=90,P=[],tk=0,mode=k.m;
+  for(var i=0;i<N;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,a:1,r:3+Math.random()*5});
+  $("cs").textContent="鏡頭已開啟，影像只在你的裝置上即時分析，不會上傳或儲存。";
+  timer=setInterval(function(){
+   if(!v.videoWidth)return;
+   tk++;var per=Math.round(k.s*1000/60);if(tk%per===0){addFear(3);surge();say("鬼又靠近了……動作快一點！",4000)}else if(tk%16===0&&$("cs")){$("cs").textContent="鬼會在 "+Math.ceil((per-tk%per)*.06)+" 秒後再逼近一步"}
+   try{
+    cx.drawImage(v,0,0,32,24);
+    var d=cx.getImageData(0,0,32,24).data,n=768,lum=0,m=new Float32Array(n),cur=new Uint8Array(n),rn=0,sx=0,sy=0;
+    for(var i=0;i<n;i++){var r=d[i*4],gg=d[i*4+1],bl=d[i*4+2],y=(r+gg+bl)/3;cur[i]=y;lum+=y;if(prev)m[i]=Math.abs(y-prev[i]);
+     if(r>140&&r>gg*1.8&&r>bl*1.8){rn++;sx+=i%32;sy+=(i/32)|0}}
+    prev=cur;lum/=n;
+    var tx=0,ty=0,hasRed=rn/n>0.03;
+    if(hasRed){tx=(31-sx/rn+.5)/32*W;ty=(sy/rn+.5)/24*H}
+    glow+=((lum<45?1:0)-glow)*.25;
+    g.clearRect(0,0,W,H);
+    var cleared=0,lit=0,col=mode==="mist"?"225,232,240":mode==="orb"?"175,125,235":"255,125,65";
+    P.forEach(function(q){
+     var ci=Math.min(23,(q.y/H*24)|0)*32+Math.max(0,Math.min(31,31-((q.x/W*32)|0)));
+     q.vx=q.vx*.92+(Math.random()-.5)*.8;q.vy=q.vy*.92+(Math.random()-.5)*.8;
+     var al=1;
+     if(mode==="mist"){
+      if(m[ci]>16){q.a=Math.max(0,q.a-.3);q.vx+=(Math.random()-.5)*10;q.vy+=(Math.random()-.5)*10}
+      else q.a=Math.min(1,q.a+.02);
+      if(q.a<.25)cleared++;
+      al=q.a*.6;
+     }else if(mode==="orb"){
+      q.vy-=.05;al=.12+.88*glow;
+     }else{
+      if(hasRed){var dx=tx-q.x,dy=ty-q.y,dd=Math.sqrt(dx*dx+dy*dy)+1;q.vx+=dx/dd*1.2;q.vy+=dy/dd*1.2;if(dd<45)lit++}
+      al=.9;
+     }
+     q.x+=q.vx;q.y+=q.vy;
+     if(q.x<0)q.x+=W;if(q.x>W)q.x-=W;if(q.y<0)q.y+=H;if(q.y>H)q.y-=H;
+     var rr=mode==="mist"?q.r*5:q.r*(mode==="orb"?3+glow*3:2.2);
+     var gr=g.createRadialGradient(q.x,q.y,0,q.x,q.y,rr);
+     gr.addColorStop(0,"rgba("+col+","+al+")");gr.addColorStop(1,"rgba("+col+",0)");
+     g.fillStyle=gr;g.beginPath();g.arc(q.x,q.y,rr,0,6.3);g.fill();
+    });
+    var prog=mode==="mist"?cleared/(N*.9):mode==="ember"?lit/(N*.7):(p=Math.max(0,Math.min(100,p+(lum<45?6:-5))))/100;
+    $("bi").style.width=Math.min(100,prog*100)+"%";
+    if(prog>=1)fin();
+   }catch(e){}
+  },60);
+ }).catch(function(){var c=$("cs");if(c)c.textContent="沒有取得鏡頭權限，請用下方按鈕直接查看。"})}
+function upd(){$("hint").textContent=" 已查看 "+Object.keys(seen).length+" / 7"}
+function makeQR(){var u=$("lk").value.trim();$("qr").innerHTML="";if(!u)return;try{new QRCode($("qr"),{text:u,width:160,height:160})}catch(e){$("qr").textContent="QRCode 載入失敗"}}
+function copyLink(){var i=$("lk"),u=i.value.trim();
+ function ok(){$("cm").textContent="✅ 已複製連結"}
+ function fb(){try{i.focus();i.select();if(document.execCommand("copy"))ok();else $("cm").textContent="無法自動複製，請長按上方網址手動複製。"}catch(e){$("cm").textContent="無法自動複製，請長按上方網址手動複製。"}}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,fb)}else fb()}
+function accuse(){
+ if(over||seq)return;stopCam();$("pickGrid").innerHTML="";
+ S.forEach(function(o){var b=tile(o,"p");b.onclick=function(){verdict(o)};if(wrong[o.id]){b.style.opacity=.4;b.onclick=null};$("pickGrid").appendChild(b)});
+ show("pick")}
+function back(){show("game")}
+function finish(t,h,caught){
+ if(over)return;over=true;seq=false;hbStop();clearInterval(ftick);stopCam();stopGhost();stopWorld();$("vg").style.opacity=0;
+ if(caught)SFX.thud();
+ $("endT").textContent=t;$("endP").innerHTML=h;show("end");$("lk").value=SHARE_URL||location.href.split("#")[0];$("cm").textContent="";makeQR();
+ try{if(!SHARE_URL&&window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(function(u){if(u){$("lk").value=u;makeQR()}}).getUrl()}catch(e){}
+ window.scrollTo(0,0)}
+function verdict(o){
+ var win=o.id===ghost.id,tail="<b>"+(win?"真相：":"真正的鬼是")+ghost.n+(win?"就是鬼。":"。")+"</b>"+ghost.d+"祂的證詞早就露出破綻：「"+ghost.tg+"」";
+ if(win){SFX.chime();var gl={男:"男性",女:"女性",宅:"宅中的人",客:"外來的訪客",長:"年長者",輕:"年輕人"};finish("🕯️ 你看穿了祂",tail+"三項證物拼在一起：「"+gl[ghost.g]+"」、「"+gl[ghost.s]+"」、「"+gl[ghost.a]+"」，四個人裡只有"+ghost.n+"全部符合。")}
+ else{wrong[o.id]=1;SFX.steps();surge();addFear(35);if(over)return;
+  var tl=$("s"+o.id);if(tl){tl.style.opacity=.45;tl.querySelector(".seen").textContent="已排除"}
+  idle();say("你指認錯了……祂衝過來了！",4000);show("game");showTop({e:"❌",n:o.n+"不是鬼",t:"你指認錯了，祂又靠近了一大步……"},"e")}}
+</script>
+</body>
+</html>
